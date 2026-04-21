@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Ruby Dragon</title>
+
+<style>
+body {
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #0b0b0b;
+    color: white;
+}
+
+header {
+    text-align:center;
+    padding:60px 20px;
+    background: linear-gradient(120deg,#1a0000,#800000);
+}
+
+header h1 {
+    font-size:50px;
+    margin:0;
+    letter-spacing:2px;
+}
+
+header p {
+    opacity:0.8;
+}
+
+.container {
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    padding:50px;
+    flex-wrap:wrap;
+}
+
+.card {
+    background:#111;
+    border-radius:15px;
+    width:300px;
+    overflow:hidden;
+    transition:0.4s;
+}
+
+.card:hover {
+    transform:translateY(-10px);
+    box-shadow:0 0 30px rgba(255,0,0,0.5);
+}
+
+.card img {
+    width:100%;
+    height:250px;
+    object-fit:cover;
+}
+
+.card-content {
+    padding:20px;
+    text-align:center;
+}
+
+.price {
+    color:#ff3b3b;
+    font-size:22px;
+    margin:10px 0;
+}
+
+button {
+    background:#ff0000;
+    border:none;
+    padding:10px 15px;
+    color:white;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover {
+    background:#cc0000;
+}
+
+/* CART */
+.cart {
+    position:fixed;
+    right:20px;
+    top:20px;
+    background:#111;
+    padding:15px;
+    border-radius:10px;
+    width:260px;
+}
+
+.cart-item {
+    margin-bottom:10px;
+    border-bottom:1px solid #333;
+    padding-bottom:5px;
+    font-size:14px;
+}
+
+/* FORM */
+.form {
+    background:#111;
+    padding:30px;
+    margin:50px;
+    border-radius:15px;
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:none;
+    border-radius:5px;
+}
+
+a.link {
+    color:#ff3b3b;
+    text-decoration:none;
+}
+
+footer {
+    text-align:center;
+    padding:20px;
+    background:#000;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Ruby Dragon</h1>
+<p>Rượu thanh long cao cấp</p>
+</header>
+
+<!-- CART -->
+<div class="cart">
+<h3>🛒 Giỏ hàng</h3>
+<div id="cart-items"></div>
+<p>Tổng: <span id="total">0</span>đ</p>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container">
+
+<div class="card">
+<img src="longnhien.png">
+<div class="card-content">
+<h2>Long Nhiên</h2>
+<p>Nhẹ – dễ uống</p>
+<div class="price">139.000đ</div>
+<button onclick="addToCart('Long Nhiên',139000)">Thêm</button>
+</div>
+</div>
+
+<div class="card">
+<img src="longdan.png">
+<div class="card-content">
+<h2>Long Đan</h2>
+<p>Vang thanh long</p>
+<div class="price">169.000đ</div>
+<button onclick="addToCart('Long Đan',169000)">Thêm</button>
+</div>
+</div>
+
+<div class="card">
+<img src="longhoa.png">
+<div class="card-content">
+<h2>Long Hỏa</h2>
+<p>Chưng cất mạnh</p>
+<div class="price">499.000đ</div>
+<button onclick="addToCart('Long Hỏa',499000)">Thêm</button>
+</div>
+</div>
+
+</div>
+
+<!-- FORM -->
+<div class="form">
+<h2>Đặt hàng</h2>
+<input type="text" placeholder="Tên của bạn">
+<input type="text" placeholder="Số điện thoại">
+<input type="text" placeholder="Địa chỉ">
+
+<p>📞 Zalo: <a class="link" href="https://zalo.me/0977004307" target="_blank">0977004307</a></p>
+<p>📘 Facebook: <a class="link" href="https://www.facebook.com/profile.php?id=100068705898091" target="_blank">Fanpage</a></p>
+
+<button onclick="alert('Vui lòng liên hệ qua Zalo để đặt hàng!')">Gửi</button>
+</div>
+
+<footer>
+© Ruby Dragon 2026
+</footer>
+
+<script>
+let cart = {};
+
+// thêm sản phẩm
+function addToCart(name, price) {
+    if (!cart[name]) {
+        cart[name] = { price: price, qty: 1 };
+    } else {
+        cart[name].qty++;
+    }
+    renderCart();
+}
+
+// hiển thị giỏ hàng
+function renderCart() {
+    let html = "";
+    let total = 0;
+
+    for (let item in cart) {
+        let p = cart[item];
+        total += p.price * p.qty;
+
+        html += `
+        <div class="cart-item">
+            <b>${item}</b><br>
+            <button onclick="changeQty('${item}', -1)">-</button>
+            ${p.qty}
+            <button onclick="changeQty('${item}', 1)">+</button>
+            <button onclick="removeItem('${item}')">❌</button>
+        </div>
+        `;
+    }
+
+    document.getElementById("cart-items").innerHTML = html;
+    document.getElementById("total").innerText = total.toLocaleString();
+}
+
+// tăng giảm số lượng
+function changeQty(name, delta) {
+    cart[name].qty += delta;
+
+    if (cart[name].qty <= 0) {
+        delete cart[name];
+    }
+
+    renderCart();
+}
+
+// xóa sản phẩm
+function removeItem(name) {
+    delete cart[name];
+    renderCart();
+}
+</script>
+
+</body>
+</html>
